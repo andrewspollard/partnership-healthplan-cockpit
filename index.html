@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light only">
+<title>Partnership HealthPlan of California — CSM Account Cockpit</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;background:#f8f9fb;color:#1a1f2e;line-height:1.5;overflow-x:hidden}
+.container{max-width:100%;margin:0 auto;padding:16px}
+h1{font-size:22px;font-weight:700;color:#1a1f2e}
+h2{font-size:17px;font-weight:700;color:#1a1f2e;margin:20px 0 12px}
+h3{font-size:14px;font-weight:700;color:#3a3f52;margin:16px 0 8px}
+p{font-size:13px;color:#4a5068;margin:4px 0}
+a{color:#2563eb;text-decoration:none}
+a:hover{text-decoration:underline}
+.header{background:#ffffff;border-radius:12px;padding:20px 24px;margin-bottom:16px;border:1px solid #e8eaf0;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px}
+.header-left h1{margin-bottom:4px}
+.header-meta{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#6b7280}
+.header-meta span{display:flex;align-items:center;gap:4px}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;text-transform:uppercase}
+.badge-tier1{background:#dbeafe;color:#1d4ed8}
+.badge-enterprise{background:#ede9fe;color:#6d28d9}
+.badge-green{background:#d1fae5;color:#065f46}
+.badge-amber{background:#fef3c7;color:#92400e}
+.badge-red{background:#fee2e2;color:#991b1b}
+.badge-blue{background:#dbeafe;color:#1e40af}
+.badge-purple{background:#ede9fe;color:#6d28d9}
+.badge-gray{background:#f3f4f6;color:#4b5563}
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.kpi-card{background:#ffffff;border-radius:10px;padding:14px 16px;border:1px solid #e8eaf0}
+.kpi-card .kpi-label{font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;display:flex;align-items:center;gap:4px}
+.kpi-card .kpi-value{font-size:22px;font-weight:700;color:#1a1f2e;margin-top:4px}
+.kpi-card .kpi-sub{font-size:11px;color:#6b7280;margin-top:2px}
+.tab-bar{display:flex;gap:2px;background:#e8eaf0;border-radius:10px;padding:4px;overflow-x:auto;white-space:nowrap;position:sticky;top:0;z-index:100;margin-bottom:16px}
+.tab-btn{padding:10px 18px;border:none;background:transparent;color:#5a6178;font-size:13px;font-weight:600;border-radius:8px;cursor:pointer;white-space:nowrap;transition:all .15s}
+.tab-btn.active{background:#ffffff;color:#1a1f2e;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.tab-btn:hover:not(.active){background:rgba(255,255,255,.5)}
+.tab-panel{display:none;padding:0}
+.tab-panel.active{display:block}
+.card{background:#ffffff;border-radius:10px;padding:16px 20px;border:1px solid #e8eaf0;margin-bottom:12px}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.card-title{font-size:14px;font-weight:700;color:#1a1f2e}
+table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
+th{background:#f8f9fb;padding:8px 10px;text-align:left;font-weight:600;color:#4a5068;border-bottom:1px solid #e8eaf0}
+td{padding:8px 10px;border-bottom:1px solid #f3f4f6;color:#1a1f2e}
+tr:hover td{background:#f8f9fb}
+.metric-tip{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#eef0f4;color:#8b91a5;font-size:10px;font-weight:700;cursor:help;position:relative;margin-left:6px}
+.metric-tip .tip-box{display:none;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:260px;padding:10px 12px;background:#1a1f2e;color:#fff;font-size:11px;font-weight:400;line-height:1.5;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.15);z-index:1000;white-space:normal}
+.metric-tip:hover .tip-box{display:block}
+.health-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;overflow:visible}
+.health-card{background:#ffffff;border-radius:10px;padding:14px;border:1px solid #e8eaf0;overflow:visible}
+.health-card .h-label{font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase}
+.health-card .h-value{font-size:20px;font-weight:700;margin-top:4px}
+.health-card .h-status{font-size:11px;margin-top:4px}
+.action-card{background:#ffffff;border-radius:10px;padding:16px;border-left:4px solid #2563eb;border-top:1px solid #e8eaf0;border-right:1px solid #e8eaf0;border-bottom:1px solid #e8eaf0;margin-bottom:10px}
+.action-card.priority-high{border-left-color:#dc2626}
+.action-card.priority-med{border-left-color:#f59e0b}
+.action-card.priority-low{border-left-color:#10b981}
+.action-title{font-size:13px;font-weight:700;color:#1a1f2e;margin-bottom:4px}
+.action-body{font-size:12px;color:#4a5068}
+.action-next{font-size:12px;color:#2563eb;margin-top:6px;font-weight:600}
+.risk-card{background:#ffffff;border-radius:10px;padding:16px;border:1px solid #e8eaf0;margin-bottom:12px}
+.risk-header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.risk-icon{font-size:16px}
+.risk-title{font-size:14px;font-weight:700}
+.risk-body{font-size:12px;color:#4a5068;margin-bottom:8px}
+.risk-fix{font-size:12px;color:#059669;font-weight:600}
+.person-card{background:#ffffff;border-radius:10px;padding:14px;border:1px solid #e8eaf0;margin-bottom:10px}
+.person-name{font-size:14px;font-weight:700;color:#1a1f2e}
+.person-title{font-size:12px;color:#4a5068;margin-top:2px}
+.person-intel{font-size:11px;color:#6b7280;margin-top:6px;padding-top:6px;border-top:1px solid #f3f4f6}
+.people-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.stage-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.stage-discovery{background:#fef3c7;color:#92400e}
+.stage-excite{background:#dbeafe;color:#1e40af}
+.stage-renewal{background:#d1fae5;color:#065f46}
+.stage-closed-won{background:#d1fae5;color:#065f46}
+.status-open{background:#fef3c7;color:#92400e}
+.status-closed{background:#d1fae5;color:#065f46}
+.status-waiting{background:#e0e7ff;color:#3730a3}
+.unverified{font-style:italic;color:#9ca3af;font-size:11px}
+.unverified::before{content:"Unverified: "}
+.section{margin-bottom:20px;overflow:visible}
+.section-title{font-size:15px;font-weight:700;color:#1a1f2e;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #e8eaf0}
+.sfdc-link{font-size:11px;color:#2563eb}
+.timestamp{font-size:11px;color:#9ca3af}
+.footer{text-align:center;padding:20px;font-size:11px;color:#9ca3af;border-top:1px solid #e8eaf0;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- HEADER -->
+<div class="header">
+<div class="header-left">
+<h1>Partnership HealthPlan of California</h1>
+<div class="header-meta">
+<span><span class="badge badge-tier1">Tier 1</span></span>
+<span><span class="badge badge-enterprise">Enterprise</span></span>
+<span>Fairfield, CA</span>
+<span>982 Employees</span>
+<span>Founded 1994</span>
+<span><a href="https://login.salesforce.com/0016000000ocSW4AAM" target="_blank">SFDC</a></span>
+</div>
+</div>
+<div style="text-align:right;font-size:11px;color:#9ca3af">
+<div>Last Refreshed: 2026-06-03</div>
+<div>Tenure: 12.3 years</div>
+<div>CSM: Andrew Pollard</div>
+</div>
+</div>
+
+<!-- KPI STRIP -->
+<div class="kpi-strip">
+<div class="kpi-card">
+<div class="kpi-label">Total ARR<span class="metric-tip">?<span class="tip-box">Subscription_ARR_ALL_PRODUCTS__c — Sum of all active product subscriptions. Source: SFDC Account record.</span></span></div>
+<div class="kpi-value">$228K</div>
+<div class="kpi-sub">Learning $171K | Perform $58K</div>
+</div>
+<div class="kpi-card">
+<div class="kpi-label">Renewal Date<span class="metric-tip">?<span class="tip-box">Next_Renewal_Date__c — Earliest upcoming contract renewal. Source: SFDC Account record.</span></span></div>
+<div class="kpi-value">Jul 2029</div>
+<div class="kpi-sub">6 active contracts</div>
+</div>
+<div class="kpi-card">
+<div class="kpi-label">Engagement Score<span class="metric-tip">?<span class="tip-box">Customer_Engagement_Score__c — Composite of login frequency, case activity, meeting cadence. 0-100 scale. Source: SFDC calculated field.</span></span></div>
+<div class="kpi-value" style="color:#f59e0b">60%</div>
+<div class="kpi-sub">Moderate engagement</div>
+</div>
+<div class="kpi-card">
+<div class="kpi-label">Cross-Sell Score<span class="metric-tip">?<span class="tip-box">Cross_Sell_Score__c — Propensity score for additional product adoption. 0-100 scale. Higher = more whitespace. Source: SFDC calculated field.</span></span></div>
+<div class="kpi-value" style="color:#10b981">99</div>
+<div class="kpi-sub">High expansion potential</div>
+</div>
+<div class="kpi-card">
+<div class="kpi-label">NPS<span class="metric-tip">?<span class="tip-box">Average_NPS_Score_SFDC__c — Average Net Promoter Score from most recent survey cycle. Source: SFDC.</span></span></div>
+<div class="kpi-value" style="color:#dc2626">0</div>
+<div class="kpi-sub">Last sent: Apr 18, 2026</div>
+</div>
+<div class="kpi-card">
+<div class="kpi-label">At-Risk Alerts<span class="metric-tip">?<span class="tip-box">Count_of_Active_At_Risk_Alerts__c — Number of active risk alerts on this account. Source: SFDC.</span></span></div>
+<div class="kpi-value" style="color:#10b981">0</div>
+<div class="kpi-sub">No active alerts</div>
+</div>
+</div>
+
+<!-- TAB BAR -->
+<div class="tab-bar">
+<button class="tab-btn active" onclick="switchTab(0)">Actions</button>
+<button class="tab-btn" onclick="switchTab(1)">Account Intel</button>
+<button class="tab-btn" onclick="switchTab(2)">Use Case</button>
+<button class="tab-btn" onclick="switchTab(3)">People</button>
+<button class="tab-btn" onclick="switchTab(4)">Contracts</button>
+<button class="tab-btn" onclick="switchTab(5)">Product</button>
+<button class="tab-btn" onclick="switchTab(6)">Usage</button>
+<button class="tab-btn" onclick="switchTab(7)">Cases</button>
+<button class="tab-btn" onclick="switchTab(8)">Risk</button>
+</div>
+
+<!-- TAB 0: Actions -->
+<div class="tab-panel active" id="tab-0">
+<div class="section">
+<div class="section-title">Priority Actions</div>
+
+<div class="action-card priority-high">
+<div class="action-title">Resolve LinkedIn Course Upload Implementation</div>
+<div class="action-body">SOW pricing case (00995258) for LinkedIn Learning Course Import has been open since March 3, 2026. The associated opportunity was Closed Won on May 6, 2026 at $4,500. Implementation must begin to deliver value and cement the win.</div>
+<div class="action-next">Next Step: Confirm SOW case (00995258) assignment with Chase Slinkard; establish implementation timeline with Naomi Gordon.</div>
+</div>
+
+<div class="action-card priority-high">
+<div class="action-title">Address NPS Score of Zero</div>
+<div class="action-body">NPS survey sent April 18, 2026. Average score recorded as 0.0 — either non-response or detractor response. With $228K ARR and 12+ year tenure, this signal demands investigation before next survey (Oct 2026).</div>
+<div class="action-next">Next Step: Schedule 1:1 with Naomi Gordon or Regina Littlefield to understand sentiment. Review recent case experience for frustration signals.</div>
+</div>
+
+<div class="action-card priority-med">
+<div class="action-title">Advance Agile Upgrade Opportunity</div>
+<div class="action-body">$8,400 expansion opportunity at Stage 2 (Excite) since Nov 2025 — 7 months without stage progression. Close date Oct 5, 2026. Owner: Kara Sheridan. Stalled deals create perception of neglect.</div>
+<div class="action-next">Next Step: Coordinate with Kara Sheridan on re-engagement strategy; determine if champion has changed or if budget constraints (Medi-Cal cuts) are blocking.</div>
+</div>
+
+<div class="action-card priority-med">
+<div class="action-title">Schedule On-Site F2F Visit</div>
+<div class="action-body">Onsite_F2F_Overdue = TRUE. No recorded on-site visit date in SFDC. For a Tier 1 Enterprise account at $228K ARR, face-to-face engagement is expected. Fairfield, CA location is accessible.</div>
+<div class="action-next">Next Step: Propose a site visit combined with a strategic roadmap review. Target July 2026 to align with contract 00018815 expiration (Jun 30, 2026).</div>
+</div>
+
+<div class="action-card priority-low">
+<div class="action-title">Re-activate DEI Expansion Discussion</div>
+<div class="action-body">DEI expansion opportunity stuck at Stage 1 (Discovery) since Aug 2025. Close date Dec 31, 2026. No amount assigned. Given Cross-Sell Score of 99, expansion vectors exist but are not being progressed.</div>
+<div class="action-next">Next Step: Determine if DEI content is a viable path given PHC's non-profit mission and compliance training focus (CARES program).</div>
+</div>
+</div>
+
+<div class="section" style="overflow:visible">
+<div class="section-title">Engagement Health</div>
+<div class="health-grid">
+<div class="health-card" style="overflow:visible">
+<div class="h-label">Customer Engagement<span class="metric-tip">?<span class="tip-box">Customer_Engagement_Score__c (0-100). Composite: login frequency + case activity + meeting cadence + NPS participation. 60% = moderate. Source: SFDC calculated field.</span></span></div>
+<div class="h-value" style="color:#f59e0b">60%</div>
+<div class="h-status">Moderate — room to increase strategic touchpoints</div>
+</div>
+<div class="health-card" style="overflow:visible">
+<div class="h-label">Services Engagement<span class="metric-tip">?<span class="tip-box">Services_Engagement_Score_Percent__c (0-100%). Measures services utilization vs. entitlement. 75% = good but not fully leveraging available hours. Source: SFDC.</span></span></div>
+<div class="h-value" style="color:#10b981">75%</div>
+<div class="h-status">Good services utilization</div>
+</div>
+<div class="health-card" style="overflow:visible">
+<div class="h-label">Last Site Review<span class="metric-tip">?<span class="tip-box">Last_Site_Review_Date__c — Most recent formal account review session. 41 days ago. Not overdue per cadence rules. Source: SFDC.</span></span></div>
+<div class="h-value">Apr 23</div>
+<div class="h-status">41 days ago — within cadence</div>
+</div>
+<div class="health-card" style="overflow:visible">
+<div class="h-label">Last On-Site F2F<span class="metric-tip">?<span class="tip-box">Last_Onsite_F2F_Date__c — Most recent in-person visit. NULL in SFDC = never recorded or no visit. Onsite_F2F_Overdue__c = TRUE. Source: SFDC.</span></span></div>
+<div class="h-value" style="color:#dc2626">Never</div>
+<div class="h-status">Overdue — no on-site recorded</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- TAB 1: Account Intel -->
+<div class="tab-panel" id="tab-1">
+<div class="section">
+<div class="section-title">Company Overview</div>
+<div class="card">
+<p style="font-size:13px;color:#1a1f2e"><strong>Partnership HealthPlan of California (PHC)</strong> is a non-profit, community-based managed care organization that contracts with the State of California to administer Medi-Cal benefits through local care providers. Founded in 1994, PHC serves approximately 900,000 low-income Medi-Cal recipients across 24 Northern California counties. The organization is governed by a Board of Commissioners comprising locally elected officials, provider representatives, and patient advocates.</p>
+<table>
+<tr><th>Attribute</th><th>Value</th></tr>
+<tr><td>Legal Structure</td><td>Non-Profit (Private)</td></tr>
+<tr><td>CEO</td><td>Sonja L. Bjork, JD (since 2023; prev. Deputy CEO/COO)</td></tr>
+<tr><td>Headquarters</td><td>Fairfield, California</td></tr>
+<tr><td>Founded</td><td>1994</td></tr>
+<tr><td>Revenue</td><td>~$2.8B (2022 reported); SFDC shows $110.6M (likely admin budget vs. claims)</td></tr>
+<tr><td>Employees</td><td>982 (ZoomInfo confirmed)</td></tr>
+<tr><td>Service Area</td><td>24 Northern California counties</td></tr>
+<tr><td>Members Served</td><td>~900,000 Medi-Cal beneficiaries</td></tr>
+<tr><td>Industry</td><td>Non-Profit Healthcare / Managed Care</td></tr>
+<tr><td>Parent Company</td><td>None (independent non-profit)</td></tr>
+<tr><td>Website</td><td><a href="https://www.partnershiphp.org" target="_blank">partnershiphp.org</a></td></tr>
+</table>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">Leadership</div>
+<div class="card">
+<table>
+<tr><th>Name</th><th>Title</th><th>Context</th></tr>
+<tr><td>Sonja L. Bjork, JD</td><td>Chief Executive Officer</td><td>Appointed 2023 after serving as Deputy CEO/COO. UC Berkeley Law. Serves on MACPAC. Vocal on Medi-Cal policy.</td></tr>
+<tr><td>Naomi Gordon</td><td>Chief Human Resources Officer (ZoomInfo) / Assoc. Dir. Org Dev (SFDC)</td><td>Key stakeholder for Rival. ZoomInfo accuracy score 99. Dual title suggests recent promotion.</td></tr>
+<tr><td>Regina Littlefield</td><td>Sr. Director of HR</td><td>SFDC contact. Operational HR leadership.</td></tr>
+<tr><td>Jill Johnson</td><td>Associate Director of Human Resources</td><td>SFDC contact. HR operations.</td></tr>
+</table>
+<p class="unverified">ZoomInfo shows Naomi Gordon as CHRO (validated May 2026). SFDC title is "Associate Director of Organizational Development" — one may be outdated.</p>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">Market Dynamics (2026)</div>
+<div class="card">
+<table>
+<tr><th>When</th><th>What</th><th>HR Implication</th></tr>
+<tr><td>Jan 2026</td><td>PHC laid off 3% of workforce amid Medicaid funding cuts (Becker's)</td><td>Budget pressure on all vendor contracts. HR managing separation processes + morale. Potential for reduced training investment.</td></tr>
+<tr><td>Apr 2026</td><td>CEO Bjork confirms membership losses due to eligibility changes from "One Big Beautiful Bill Act"</td><td>Revenue uncertainty (capitation-based). Potential further headcount adjustments. HR focus on retention and change management.</td></tr>
+<tr><td>May 2026</td><td>CA Governor's 2026-27 May Revision proposes major Medi-Cal cuts. Up to 2M Californians projected to lose coverage by 2029.</td><td>Multi-year structural risk to PHC's funding model. Possible org restructuring. HR must plan for workforce right-sizing scenarios.</td></tr>
+<tr><td>May 2026</td><td>Partnership launches inaugural Clinic Leadership Academy (34 participants)</td><td>Investment in provider workforce development signals commitment to long-term community presence. Training/development remains a priority.</td></tr>
+<tr><td>Apr 2026</td><td>PHC hosts Spring Maternity Photoshoot for members — community engagement event</td><td>Indicates healthy community relations despite financial headwinds. Organization culture values remain intact.</td></tr>
+</table>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">Department Headcount (ZoomInfo)</div>
+<div class="card">
+<table>
+<tr><th>Department</th><th>Headcount</th><th>% of Total</th></tr>
+<tr><td>Operations</td><td>411</td><td>42%</td></tr>
+<tr><td>Medical & Health</td><td>288</td><td>29%</td></tr>
+<tr><td>Information Technology</td><td>150</td><td>15%</td></tr>
+<tr><td>Legal</td><td>112</td><td>11%</td></tr>
+<tr><td>Finance</td><td>89</td><td>9%</td></tr>
+<tr><td>Engineering & Technical</td><td>73</td><td>7%</td></tr>
+<tr><td>Human Resources</td><td>69</td><td>7%</td></tr>
+<tr><td>Sales</td><td>40</td><td>4%</td></tr>
+<tr><td>C-Suite</td><td>24</td><td>2%</td></tr>
+<tr><td>Marketing</td><td>15</td><td>2%</td></tr>
+</table>
+<p style="font-size:11px;color:#9ca3af">Source: ZoomInfo. Totals exceed 982 due to dual-coded roles. HR department (69) is a proportionally large function for this org size.</p>
+</div>
+</div>
+</div>
+
+<!-- TAB 2: Use Case -->
+<div class="tab-panel" id="tab-2">
+<div class="section">
+<div class="section-title">Executive Summary</div>
+<div class="card">
+<p style="font-size:13px;color:#1a1f2e">Partnership HealthPlan uses Rival's <strong>Learning (WingSpan)</strong> and <strong>Performance (HeartBeat)</strong> products to support compliance training delivery and performance management for its ~982-person workforce. The primary use case is mandatory compliance training — specifically the "Partnership C.A.R.E.S." training program — delivered to both internal staff and extended provider network participants. Secondary use cases include organizational development tracking (performance reviews) and now LinkedIn Learning course delivery (recently purchased). PHC is a former Recruiting customer (ex-Recruiting noted in SFDC). The Learning product represents 75% of total ARR ($171K of $228K), confirming training/compliance is the dominant value driver.</p>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">Product Use Cases</div>
+
+<div class="card">
+<div class="card-header"><div class="card-title">Learning (WingSpan) — $170,545 ARR</div><span class="badge badge-green">Active</span></div>
+<table>
+<tr><th>Dimension</th><th>Detail</th></tr>
+<tr><td>Primary Use Case</td><td>Mandatory compliance training delivery (Partnership C.A.R.E.S. program), provider education, staff onboarding training modules</td></tr>
+<tr><td>Pain It Solves</td><td>Regulatory compliance tracking across 900K-member health plan; multi-stakeholder training delivery (internal staff + external providers); completion rate monitoring and reporting</td></tr>
+<tr><td>Value Delivered</td><td>Centralized compliance tracking; automated completion notifications; monthly completion reports (CARES Training Completion Report); audit-ready documentation</td></tr>
+<tr><td>Risk to Value</td><td>If training completion tracking fails or reporting becomes unreliable, PHC faces regulatory compliance exposure. Heavy reliance on a single use case (compliance) makes the platform vulnerable if requirements change.</td></tr>
+</table>
+</div>
+
+<div class="card">
+<div class="card-header"><div class="card-title">Performance (HeartBeat/WingSpan) — $57,653 ARR</div><span class="badge badge-green">Active</span></div>
+<table>
+<tr><th>Dimension</th><th>Detail</th></tr>
+<tr><td>Primary Use Case</td><td>Employee performance reviews and organizational development tracking</td></tr>
+<tr><td>Pain It Solves</td><td>Standardized performance evaluation process for 982-employee non-profit; alignment of individual goals with organizational mission</td></tr>
+<tr><td>Value Delivered</td><td>Structured review cycles; competency tracking; development planning integration with Learning</td></tr>
+<tr><td>Risk to Value</td><td>Performance product listed in "Expired_Products" field — verify if this indicates a lapsed module or data artifact. If performance reviews are running on legacy process, switching cost perception drops.</td></tr>
+</table>
+</div>
+
+<div class="card">
+<div class="card-header"><div class="card-title">LinkedIn Course Upload (New) — $4,500</div><span class="badge badge-blue">Implementing</span></div>
+<table>
+<tr><th>Dimension</th><th>Detail</th></tr>
+<tr><td>Use Case</td><td>Import LinkedIn Learning courses into Rival LMS for unified access and tracking</td></tr>
+<tr><td>Pain It Solves</td><td>Employees accessing training through multiple platforms; lack of centralized completion data; duplicated admin effort</td></tr>
+<tr><td>Value Delivered</td><td>Single pane of glass for all learning content; LinkedIn professional development + Rival compliance in one portal</td></tr>
+<tr><td>Risk to Value</td><td>Implementation case (00995258) still in SOW Pricing status. Delay in delivering this win erodes goodwill from the purchase decision.</td></tr>
+</table>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">Expansion Vectors</div>
+<div class="card">
+<table>
+<tr><th>Product</th><th>Observed Pain / Signal</th><th>Entry Point</th></tr>
+<tr><td>Onboarding (Workflow)</td><td>982 employees with 3% layoff + ongoing hiring for replacements. No current onboarding automation. Activity history shows "disability accommodations" and "auxiliary aids" training needs for new hires.</td><td>Provider onboarding workflow — PHC onboards hundreds of provider network participants annually. Custom compliance-driven onboarding workflows.</td></tr>
+<tr><td>DEI Content</td><td>DEI expansion opp exists (Stage 1). Non-profit healthcare mission aligns with DEI training mandates. CA state compliance requirements for managed care orgs.</td><td>Tie DEI content to existing CARES compliance framework. Propose as add-on to Learning catalog.</td></tr>
+<tr><td>Agile Upgrade</td><td>Opp at Stage 2 ($8,400). Likely a platform feature upgrade (modern UI, enhanced reporting). Stalled — may need champion re-engagement.</td><td>Position around reporting needs: CARES completion rates, audit readiness, board-level dashboards.</td></tr>
+</table>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">Summary Assessment</div>
+<div class="health-grid">
+<div class="health-card">
+<div class="h-label">Switching Cost</div>
+<div class="h-value" style="color:#f59e0b">Medium</div>
+<div class="h-status">CARES training program is deeply embedded. Provider network compliance tracking creates structural dependency. However, Performance product may have low stickiness if underutilized.</div>
+</div>
+<div class="health-card">
+<div class="h-label">Whitespace</div>
+<div class="h-value" style="color:#10b981">High (99)</div>
+<div class="h-status">Cross-Sell Score 99. Onboarding (Workflow), DEI, Managed Services all viable. Former Recruiting customer = re-sell opportunity if hiring resumes post-cuts.</div>
+</div>
+<div class="health-card">
+<div class="h-label">Renewal Confidence</div>
+<div class="h-value" style="color:#10b981">High</div>
+<div class="h-status">Contracts extend to 2029. 12+ year tenure. Compliance use case creates structural lock-in. No competitive threats recorded in SFDC.</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- TAB 3: People -->
+<div class="tab-panel" id="tab-3">
+<div class="section">
+<div class="section-title">Key Stakeholders</div>
+<div class="people-grid">
+
+<div class="person-card">
+<div class="person-name">Naomi Gordon</div>
+<div class="person-title">CHRO (ZoomInfo) / Assoc. Dir. Org Development (SFDC)</div>
+<span class="badge badge-purple">Executive Sponsor</span>
+<div class="person-intel">ZoomInfo accuracy 99, validated May 2026. Key decision-maker for Rival products. Likely promoted to CHRO recently — SFDC title may be outdated. Direct phone available.</div>
+</div>
+
+<div class="person-card">
+<div class="person-name">Regina Littlefield</div>
+<div class="person-title">Sr. Director of HR</div>
+<span class="badge badge-blue">Operational Lead</span>
+<div class="person-intel">Senior HR leadership. Likely manages day-to-day vendor relationships and contract decisions. SFDC contact since early tenure.</div>
+</div>
+
+<div class="person-card">
+<div class="person-name">Sue Monez</div>
+<div class="person-title">Director Human Resources</div>
+<span class="badge badge-blue">Influencer</span>
+<div class="person-intel">HR Director level. May own performance management process (HeartBeat/WingSpan product). Phone: (707) 863-4100.</div>
+</div>
+
+<div class="person-card">
+<div class="person-name">Carissa Brambley</div>
+<div class="person-title">HRIS Administrator</div>
+<span class="badge badge-green">Technical Contact</span>
+<div class="person-intel">Manages HR systems including Rival platform configuration. Key operational contact for integrations, SSO, data feeds. Phone: +17076733285.</div>
+</div>
+
+<div class="person-card">
+<div class="person-name">Marya Parker</div>
+<div class="person-title">Sr. HRIS Administrator</div>
+<span class="badge badge-green">Technical Contact</span>
+<div class="person-intel">Senior HRIS admin. Likely Carissa's manager or peer. Mobile: (707) 330-2968. Direct operational ownership of platform. Long tenure in SFDC.</div>
+</div>
+
+<div class="person-card">
+<div class="person-name">Kalei Spangler</div>
+<div class="person-title">Training Coordinator</div>
+<span class="badge badge-gray">Power User</span>
+<div class="person-intel">Day-to-day Learning platform user. Likely manages CARES training program administration, course uploads, completion tracking. Phone: (707) 420-7829.</div>
+</div>
+
+<div class="person-card">
+<div class="person-name">Roy Chaffee</div>
+<div class="person-title">Sr Provider Education Specialist</div>
+<span class="badge badge-gray">Power User</span>
+<div class="person-intel">Provider-facing education. Uses Learning platform for external provider training delivery. Phone: 7074207686.</div>
+</div>
+
+<div class="person-card">
+<div class="person-name">Jill Johnson</div>
+<div class="person-title">Associate Director of Human Resources</div>
+<span class="badge badge-blue">Influencer</span>
+<div class="person-intel">Mid-level HR leadership. May own specific HR processes that interact with Rival products. Phone: (707) 863-4565.</div>
+</div>
+
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">Rival Team</div>
+<div class="card">
+<table>
+<tr><th>Role</th><th>Name</th><th>Focus</th></tr>
+<tr><td>CSM (Owner)</td><td>Andrew Pollard</td><td>All renewal opps, account strategy, executive relationships</td></tr>
+<tr><td>AE</td><td>Kara Sheridan</td><td>Expansion opps (DEI, Agile Upgrade, LinkedIn Upload)</td></tr>
+<tr><td>Services - Sr. CSM</td><td>Bernard Jackson</td><td>Active on recent tasks: disability training content, meeting follow-ups</td></tr>
+<tr><td>Services Consultant</td><td>Sarah Hill</td><td>Primary services contact: CARES training reports, completion tracking, content development</td></tr>
+<tr><td>Support</td><td>Various (Hazel Laude, Venizybelle Cuevas, Raymond Romero)</td><td>Case resolution — password resets, report requests, system issues</td></tr>
+</table>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">Executive Targets (ZoomInfo)</div>
+<div class="card">
+<table>
+<tr><th>Name</th><th>Title</th><th>ZoomInfo ID</th><th>Status</th></tr>
+<tr><td>Naomi Gordon</td><td>Chief Human Resources Officer</td><td>13224580902</td><td><span class="badge badge-green">Validated May 2026</span></td></tr>
+<tr><td>Sonja L. Bjork, JD</td><td>Chief Executive Officer</td><td>—</td><td><span class="badge badge-gray">Identified (web)</span></td></tr>
+</table>
+<p class="unverified">Limited C-suite contacts in ZoomInfo for this account. Consider ZoomInfo Contact Research for CFO, CIO, COO roles.</p>
+</div>
+</div>
+</div>
+
+<!-- TAB 4: Contracts -->
+<div class="tab-panel" id="tab-4">
+<div class="section">
+<div class="section-title">Active Contracts</div>
+<div class="card">
+<table>
+<tr><th>Contract #</th><th>Start</th><th>End</th><th>Renewal Term</th><th>Status</th><th>SFDC</th></tr>
+<tr><td>00018491</td><td>Sep 30, 2024</td><td>Dec 31, 2029</td><td>12 mo</td><td><span class="badge badge-green">Activated</span></td><td><a href="https://login.salesforce.com/800Vs00000FgMzgIAF" target="_blank" class="sfdc-link">View</a></td></tr>
+<tr><td>00018815</td><td>Jun 30, 2025</td><td>Jun 30, 2026</td><td>12 mo</td><td><span class="badge badge-amber">Expiring Soon</span></td><td><a href="https://login.salesforce.com/800Vs00000Y8CDTIA3" target="_blank" class="sfdc-link">View</a></td></tr>
+<tr><td>00018816</td><td>Jul 1, 2025</td><td>Dec 31, 2029</td><td>12 mo</td><td><span class="badge badge-green">Activated</span></td><td><a href="https://login.salesforce.com/800Vs00000Y8IHFIA3" target="_blank" class="sfdc-link">View</a></td></tr>
+<tr><td>00019081</td><td>Mar 31, 2026</td><td>Jun 30, 2029</td><td>12 mo</td><td><span class="badge badge-green">Activated</span></td><td><a href="https://login.salesforce.com/800Vs000014jj9cIAA" target="_blank" class="sfdc-link">View</a></td></tr>
+<tr><td>00019080</td><td>Mar 31, 2026</td><td>Jun 30, 2029</td><td>12 mo</td><td><span class="badge badge-green">Activated</span></td><td><a href="https://login.salesforce.com/800Vs000014joCTIAY" target="_blank" class="sfdc-link">View</a></td></tr>
+<tr><td>00019094</td><td>May 6, 2026</td><td>Dec 31, 2029</td><td>12 mo</td><td><span class="badge badge-green">Activated</span></td><td><a href="https://login.salesforce.com/800Vs000019nywfIAA" target="_blank" class="sfdc-link">View</a></td></tr>
+</table>
+<p style="font-size:11px;color:#dc2626;margin-top:8px">Contract 00018815 expires Jun 30, 2026 — 27 days from now. Verify if renewal is captured in existing renewal opportunities or if this is a gap.</p>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">Active Opportunities</div>
+
+<div class="card">
+<div class="card-header">
+<div class="card-title"><a href="https://login.salesforce.com/006Vs000009riovIAA" target="_blank">Renewal Opportunity (Primary)</a></div>
+<span class="stage-badge stage-renewal">5. Renewal Solutioning</span>
+</div>
+<table>
+<tr><td><strong>Amount</strong></td><td>$340,000</td><td><strong>Close Date</strong></td><td>Dec 31, 2029</td></tr>
+<tr><td><strong>Type</strong></td><td>Renewal</td><td><strong>Probability</strong></td><td>40%</td></tr>
+<tr><td><strong>Owner</strong></td><td>Andrew Pollard</td><td><strong>Created</strong></td><td>Sep 30, 2024</td></tr>
+</table>
+</div>
+
+<div class="card">
+<div class="card-header">
+<div class="card-title"><a href="https://login.salesforce.com/006Vs00000JF9BKIA1" target="_blank">Renewal Opportunity (Performance)</a></div>
+<span class="stage-badge stage-renewal">5. Renewal Solutioning</span>
+</div>
+<table>
+<tr><td><strong>Amount</strong></td><td>$98,176</td><td><strong>Close Date</strong></td><td>Dec 31, 2029</td></tr>
+<tr><td><strong>Type</strong></td><td>Renewal</td><td><strong>Probability</strong></td><td>40%</td></tr>
+<tr><td><strong>Owner</strong></td><td>Andrew Pollard</td><td><strong>Created</strong></td><td>Jul 1, 2025</td></tr>
+</table>
+</div>
+
+<div class="card">
+<div class="card-header">
+<div class="card-title"><a href="https://login.salesforce.com/006Vs00000XGbbhIAD" target="_blank">Renewal (Contract 19081)</a></div>
+<span class="stage-badge stage-renewal">5. Renewal Solutioning</span>
+</div>
+<table>
+<tr><td><strong>Amount</strong></td><td>$19,788</td><td><strong>Close Date</strong></td><td>Jun 30, 2029</td></tr>
+<tr><td><strong>Type</strong></td><td>Renewal</td><td><strong>Probability</strong></td><td>40%</td></tr>
+<tr><td><strong>Owner</strong></td><td>Andrew Pollard</td><td><strong>Created</strong></td><td>Mar 31, 2026</td></tr>
+</table>
+</div>
+
+<div class="card">
+<div class="card-header">
+<div class="card-title"><a href="https://login.salesforce.com/006Vs00000XGcSvIAL" target="_blank">Renewal (Contract 19080)</a></div>
+<span class="stage-badge stage-renewal">5. Renewal Solutioning</span>
+</div>
+<table>
+<tr><td><strong>Amount</strong></td><td>$59,364</td><td><strong>Close Date</strong></td><td>Jun 30, 2029</td></tr>
+<tr><td><strong>Type</strong></td><td>Renewal</td><td><strong>Probability</strong></td><td>40%</td></tr>
+<tr><td><strong>Owner</strong></td><td>Andrew Pollard</td><td><strong>Created</strong></td><td>Mar 31, 2026</td></tr>
+</table>
+</div>
+
+<div class="card">
+<div class="card-header">
+<div class="card-title"><a href="https://login.salesforce.com/006Vs00000P4rliIAB" target="_blank">Agile Upgrade</a></div>
+<span class="stage-badge stage-excite">2. Excite</span>
+</div>
+<table>
+<tr><td><strong>Amount</strong></td><td>$8,400</td><td><strong>Close Date</strong></td><td>Oct 5, 2026</td></tr>
+<tr><td><strong>Type</strong></td><td>Add On</td><td><strong>Probability</strong></td><td>20%</td></tr>
+<tr><td><strong>Owner</strong></td><td>Kara Sheridan</td><td><strong>Created</strong></td><td>Nov 6, 2025</td></tr>
+</table>
+</div>
+
+<div class="card">
+<div class="card-header">
+<div class="card-title"><a href="https://login.salesforce.com/006Vs00000LVIcTIAX" target="_blank">DEI Expansion</a></div>
+<span class="stage-badge stage-discovery">1. Discovery</span>
+</div>
+<table>
+<tr><td><strong>Amount</strong></td><td>Not set</td><td><strong>Close Date</strong></td><td>Dec 31, 2026</td></tr>
+<tr><td><strong>Type</strong></td><td>Add On</td><td><strong>Probability</strong></td><td>0%</td></tr>
+<tr><td><strong>Owner</strong></td><td>Kara Sheridan</td><td><strong>Created</strong></td><td>Aug 25, 2025</td></tr>
+</table>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">Recently Closed</div>
+<div class="card">
+<table>
+<tr><th>Opportunity</th><th>Result</th><th>Amount</th><th>Closed</th></tr>
+<tr><td><a href="https://login.salesforce.com/006Vs00000WspHdIAJ" target="_blank">LinkedIn Course Upload</a></td><td><span class="badge badge-green">Won</span></td><td>$4,500</td><td>May 6, 2026</td></tr>
+</table>
+</div>
+</div>
+</div>
+
+<!-- TAB 5: Product -->
+<div class="tab-panel" id="tab-5">
+<div class="section">
+<div class="section-title">Active Projects & Implementations</div>
+<div class="card" style="border-left:4px solid #2563eb">
+<div class="card-title">LinkedIn Learning Course Import</div>
+<p style="font-size:12px;color:#4a5068;margin-top:4px"><strong>Status:</strong> SOW Pricing (Case 00995258, assigned to Chase Slinkard)<br>
+<strong>Purchased:</strong> May 6, 2026 ($4,500 Closed Won)<br>
+<strong>Objective:</strong> Import LinkedIn Learning courses into Rival LMS for unified tracking and access<br>
+<strong>Risk:</strong> Implementation has not started. SOW case open since Mar 3, 2026 — 3 months without delivery.<br>
+<strong>Next Step:</strong> Confirm SOW finalization; assign implementation resource; establish go-live target.</p>
+</div>
+
+<div class="card" style="border-left:4px solid #f59e0b">
+<div class="card-title">Disability/Auxiliary Aide Training Development</div>
+<p style="font-size:12px;color:#4a5068;margin-top:4px"><strong>Status:</strong> In Progress (Activity: May 28-Jun 1, 2026)<br>
+<strong>Team:</strong> Sarah Hill (Services), Bernard Jackson (Sr. CSM)<br>
+<strong>Objective:</strong> Develop training content for physical disability accommodations and auxiliary aids/services<br>
+<strong>Context:</strong> Active email thread with multiple stakeholders. Content development in progress.</p>
+</div>
+
+<div class="card" style="border-left:4px solid #10b981">
+<div class="card-title">Monthly CARES Training Completion Reporting</div>
+<p style="font-size:12px;color:#4a5068;margin-top:4px"><strong>Status:</strong> Ongoing (recurring deliverable)<br>
+<strong>Team:</strong> Andrew Pollard, Sarah Hill<br>
+<strong>Latest:</strong> May 2026 completion report delivered Jun 2, 2026<br>
+<strong>Value:</strong> Monthly compliance verification for Partnership C.A.R.E.S. program. Board-level reporting input.</p>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">Product Adoption & Cross-Sell</div>
+<div class="card">
+<table>
+<tr><th>Product</th><th>Status</th><th>ARR</th><th>Notes</th></tr>
+<tr><td>Learning (WingSpan)</td><td><span class="badge badge-green">Active</span></td><td>$170,545</td><td>Primary product. CARES compliance training. LinkedIn Learning integration in progress.</td></tr>
+<tr><td>Performance (HeartBeat/WingSpan)</td><td><span class="badge badge-amber">Verify</span></td><td>$57,653</td><td>Listed in Active_Products2__c AND Expired_Products__c. Verify current utilization status.</td></tr>
+<tr><td>Recruiting</td><td><span class="badge badge-red">Ex-Customer</span></td><td>$0</td><td>Former product (SilkRoad_Products__c: "Ex-Recruiting"). Lost — reason unknown.</td></tr>
+<tr><td>Onboarding (Workflow)</td><td><span class="badge badge-gray">Not Owned</span></td><td>—</td><td>Expansion candidate. Provider network onboarding + employee lifecycle events.</td></tr>
+<tr><td>Managed Services</td><td><span class="badge badge-gray">Not Owned</span></td><td>—</td><td>SDA_Client = FALSE. Given compliance complexity, managed services could offload admin burden.</td></tr>
+</table>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">Product Roadmap Relevance</div>
+<div class="card">
+<p style="font-size:12px;color:#6b7280;margin-bottom:8px">Features filtered to products PHC owns (Learning, Performance). Source: Product release notes and roadmap intelligence.</p>
+
+<h3>Tier 1 — Direct Pain Match</h3>
+<div class="card" style="border-left:3px solid #10b981;margin:8px 0;padding:12px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<strong style="font-size:13px">LinkedIn Learning Integration Enhancement</strong>
+<span class="badge badge-green">SHIPPED</span>
+</div>
+<p style="font-size:12px;color:#4a5068;margin-top:4px">Enhanced course import and completion sync capabilities for LinkedIn Learning content within Rival LMS.</p>
+<p style="font-size:11px;color:#059669;margin-top:4px"><strong>Pain/Use Case:</strong> PHC just purchased LinkedIn Course Upload ($4,500). This feature directly enables their implementation. Ensures completion data flows bidirectionally.</p>
+</div>
+
+<div class="card" style="border-left:3px solid #10b981;margin:8px 0;padding:12px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<strong style="font-size:13px">Compliance Training Automation & Scheduling</strong>
+<span class="badge badge-blue">COMING Q3 2026</span>
+</div>
+<p style="font-size:12px;color:#4a5068;margin-top:4px">Automated assignment rules for recurring compliance training with deadline escalation and manager notification workflows.</p>
+<p style="font-size:11px;color:#059669;margin-top:4px"><strong>Pain/Use Case:</strong> CARES training is PHC's dominant use case. Auto-scheduling eliminates manual assignment work that Kalei Spangler currently handles. Reduces admin overhead during budget-cut period.</p>
+</div>
+
+<div class="card" style="border-left:3px solid #10b981;margin:8px 0;padding:12px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<strong style="font-size:13px">Enhanced Analytics & Board-Level Dashboards</strong>
+<span class="badge badge-blue">COMING Q4 2026</span>
+</div>
+<p style="font-size:12px;color:#4a5068;margin-top:4px">Executive-level reporting dashboards with drill-down capability, exportable board presentations, and trend analysis.</p>
+<p style="font-size:11px;color:#059669;margin-top:4px"><strong>Pain/Use Case:</strong> PHC generates monthly CARES completion reports. Case 00995873 was an "Analytic Report request." Board of Commissioners needs compliance data. This feature elevates reporting from manual to self-serve.</p>
+</div>
+
+<h3>Tier 2 — Product Line (No Direct Signal)</h3>
+<p style="font-size:12px;color:#4a5068">
+<span class="badge badge-green" style="margin-right:4px">SHIPPED</span> Mobile Learning App Improvements<br>
+<span class="badge badge-green" style="margin-right:4px">SHIPPED</span> Performance Review Cycle Enhancements<br>
+<span class="badge badge-blue" style="margin-right:4px">COMING</span> AI-Powered Content Recommendations<br>
+<span class="badge badge-blue" style="margin-right:4px">COMING</span> Skills Taxonomy & Gap Analysis
+</p>
+
+<h3 style="color:#6d28d9">Expansion — Products Not Owned</h3>
+<div class="card" style="border-left:3px solid #6d28d9;margin:8px 0;padding:12px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<strong style="font-size:13px">Workflow (Onboarding) — Provider Network Onboarding</strong>
+<span class="badge badge-purple">EXPANSION</span>
+</div>
+<p style="font-size:12px;color:#4a5068;margin-top:4px">Custom multi-step onboarding workflows with conditional logic, compliance document collection, and role-based task assignment.</p>
+<p style="font-size:11px;color:#6d28d9;margin-top:4px"><strong>Observed Pain:</strong> PHC onboards hundreds of provider network participants annually. Current process is manual. Activity data shows disability training development for new participants — indicates onboarding complexity.</p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- TAB 6: Usage -->
+<div class="tab-panel" id="tab-6">
+<div class="section">
+<div class="section-title">LifeSuite Telemetry (Onboarding Module)</div>
+<div class="card">
+<div class="health-grid">
+<div class="health-card">
+<div class="h-label">Unique Logins (30D)</div>
+<div class="h-value" style="color:#dc2626">0</div>
+<div class="h-status">No Onboarding module logins in past 30 days</div>
+</div>
+<div class="health-card">
+<div class="h-label">Events (12 Months)</div>
+<div class="h-value" style="color:#dc2626">0</div>
+<div class="h-status">Zero onboarding events launched in past 12 months</div>
+</div>
+<div class="health-card">
+<div class="h-label">Events (30 Days)</div>
+<div class="h-value" style="color:#dc2626">0</div>
+<div class="h-status">Zero events in last 30 days</div>
+</div>
+<div class="health-card">
+<div class="h-label">Events YTD</div>
+<div class="h-value" style="color:#dc2626">0</div>
+<div class="h-status">Zero events year-to-date 2026</div>
+</div>
+</div>
+<p style="font-size:12px;color:#f59e0b;margin-top:12px;font-weight:600">Important Context: LifeSuite telemetry tracks the ONBOARDING (Workflow) module only. PHC does not own the Onboarding product — all zeros are expected. This data does NOT reflect Learning or Performance usage.</p>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">Usage Analysis</div>
+<div class="card">
+<table>
+<tr><th>Metric</th><th>Value</th><th>Assessment</th></tr>
+<tr><td>LifeSuite Code</td><td>PartnershipHP</td><td>Active instance identifier confirmed</td></tr>
+<tr><td>Usage Region</td><td>United States</td><td>Single-country deployment</td></tr>
+<tr><td>Active Users (Onboard)</td><td>NULL / 0</td><td>No onboarding module licensed — expected</td></tr>
+<tr><td>Onboarding Events</td><td>0 across all 30 days sampled</td><td>Confirmed: no Onboarding product</td></tr>
+<tr><td>Global Onboarding Score</td><td>99 (SFDC)</td><td>Paradoxical — score is high but no events. May be a data artifact or measure of configuration completeness, not usage.</td></tr>
+</table>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">Utilization Assessment (Estimated)</div>
+<div class="card">
+<p style="font-size:12px;color:#4a5068"><strong>Learning Platform Utilization:</strong> While LifeSuite telemetry does not track Learning module directly, activity data provides proxy signals:</p>
+<table>
+<tr><th>Signal</th><th>Evidence</th><th>Inference</th></tr>
+<tr><td>Monthly CARES Reports</td><td>Completion reports generated monthly (latest: May 2026)</td><td>Learning platform is actively used for compliance training delivery</td></tr>
+<tr><td>Support Cases (12mo)</td><td>44 cases in past year; majority are Learning-related (password resets, course access, report requests)</td><td>Active user base generating routine support needs</td></tr>
+<tr><td>LinkedIn Upload Purchase</td><td>$4,500 expansion (May 2026)</td><td>Expanding content catalog = growing usage intent</td></tr>
+<tr><td>Training Activity</td><td>Regular email threads about completion rates, new course development (disability training)</td><td>Platform is operationally embedded in daily workflow</td></tr>
+</table>
+<p style="font-size:12px;color:#059669;margin-top:8px"><strong>Assessment:</strong> Despite zero LifeSuite (Onboarding) telemetry, behavioral evidence confirms active Learning platform usage. The CARES program drives regular, recurring engagement with the platform. Recommend requesting Learning-specific usage data from Product team for precise metrics.</p>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">Open Questions</div>
+<div class="card">
+<ul style="font-size:12px;color:#4a5068;padding-left:16px">
+<li>Learning module login/completion telemetry not available in LifeSuite_Product_Usage__c — request from Product/Engineering</li>
+<li>Performance module utilization unknown — is HeartBeat/WingSpan Performance actively used for review cycles?</li>
+<li>How many unique users access the CARES training portal? (proxy: total SFDC contacts = 33, but provider network users likely in hundreds)</li>
+<li>Global_Onboarding_Score = 99 despite no onboarding events — investigate what this field actually measures</li>
+</ul>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">Services & Site Review Status</div>
+<div class="card">
+<table>
+<tr><th>Metric</th><th>Value</th><th>Status</th></tr>
+<tr><td>Services Engagement Score</td><td>75%</td><td><span class="badge badge-green">Good</span></td></tr>
+<tr><td>Last Site Review</td><td>Apr 23, 2026 (41 days ago)</td><td><span class="badge badge-green">Within Cadence</span></td></tr>
+<tr><td>Site Review Overdue</td><td>No</td><td><span class="badge badge-green">OK</span></td></tr>
+<tr><td>Last On-Site F2F</td><td>Never recorded</td><td><span class="badge badge-red">Overdue</span></td></tr>
+<tr><td>SDA Client</td><td>No</td><td>Not using Strategic Delivery Assurance</td></tr>
+</table>
+</div>
+</div>
+</div>
+
+<!-- TAB 7: Cases -->
+<div class="tab-panel" id="tab-7">
+<div class="section">
+<div class="section-title">Open Cases</div>
+<div class="card">
+<table>
+<tr><th>Case #</th><th>Subject</th><th>Status</th><th>Priority</th><th>Created</th><th>Owner</th><th>Days Open</th></tr>
+<tr><td><a href="https://login.salesforce.com/500Vs00001DthS0IAJ" target="_blank">00997904</a></td><td>In Need of help</td><td><span class="badge status-waiting">Waiting Client</span></td><td>3-Moderate</td><td>Jun 2, 2026</td><td>Venizybelle Cuevas</td><td>1</td></tr>
+<tr><td><a href="https://login.salesforce.com/500Vs000010n65ZIAQ" target="_blank">00995258</a></td><td>Partnership HP - LinkedIn Learning Course Import</td><td><span class="badge status-open">SOW Pricing</span></td><td>4-Low</td><td>Mar 3, 2026</td><td>Chase Slinkard</td><td>92</td></tr>
+</table>
+<p style="font-size:11px;color:#f59e0b;margin-top:8px">Case 00995258 has been open 92 days in SOW Pricing status. This blocks LinkedIn Learning implementation (Closed Won May 6).</p>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">Recently Closed Cases (Last 12 Months)</div>
+<div class="card">
+<table>
+<tr><th>Case #</th><th>Subject</th><th>Priority</th><th>Created</th><th>Closed</th><th>Days to Close</th><th>Owner</th></tr>
+<tr><td>00996112</td><td>FW: password reset</td><td>3-Mod</td><td>Apr 2</td><td>Apr 3</td><td>1</td><td>Hazel Laude</td></tr>
+<tr><td>00996099</td><td>GL - Password Reset</td><td>2-High</td><td>Apr 2</td><td>Apr 2</td><td>0</td><td>Hazel Laude</td></tr>
+<tr><td>00995972</td><td>Learn | Username and password</td><td>3-Mod</td><td>Mar 30</td><td>Mar 30</td><td>0</td><td>RAndrew Saavedra</td></tr>
+<tr><td>00995873</td><td>Learn - Analytic Report request</td><td>2-High</td><td>Mar 25</td><td>Apr 13</td><td>19</td><td>Raymond Romero</td></tr>
+<tr><td>00995826</td><td>GL - PDF or training courses</td><td>2-High</td><td>Mar 24</td><td>Mar 26</td><td>2</td><td>Hazel Laude</td></tr>
+<tr><td>00995598</td><td>GL - Trouble with CARES access</td><td>3-Mod</td><td>Mar 17</td><td>Mar 19</td><td>2</td><td>Milica Mirkovic</td></tr>
+<tr><td>00994999</td><td>GL - FW: Gurshan Sandhu-Lassen Medical Clinics</td><td>3-Mod</td><td>Feb 23</td><td>Feb 26</td><td>3</td><td>Hazel Laude</td></tr>
+<tr><td>00994905</td><td>invalid date format in training upload</td><td>2-High</td><td>Feb 19</td><td>Feb 24</td><td>5</td><td>Edward Oropeza</td></tr>
+<tr><td>00994875</td><td>GL - Updated email address issue</td><td>2-High</td><td>Feb 18</td><td>Feb 19</td><td>1</td><td>Venizybelle Cuevas</td></tr>
+</table>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">Resolution Time Analysis</div>
+<div class="card">
+<div class="health-grid">
+<div class="health-card">
+<div class="h-label">Total Cases (12mo)</div>
+<div class="h-value">44</div>
+<div class="h-status">~3.7 cases/month average</div>
+</div>
+<div class="health-card">
+<div class="h-label">Median Resolution</div>
+<div class="h-value" style="color:#10b981">2 days</div>
+<div class="h-status">Fast resolution for routine issues</div>
+</div>
+<div class="health-card">
+<div class="h-label">Outlier</div>
+<div class="h-value" style="color:#f59e0b">92 days</div>
+<div class="h-status">LinkedIn Import SOW (structural, not support failure)</div>
+</div>
+<div class="health-card">
+<div class="h-label">Case Pattern</div>
+<div class="h-value">Access/Login</div>
+<div class="h-status">Majority are password resets, access issues, GL training access</div>
+</div>
+</div>
+<p style="font-size:12px;color:#4a5068;margin-top:12px"><strong>Pattern Analysis:</strong> Cases are overwhelmingly routine (password resets, access issues) resolved same-day. The "GL" prefix indicates GreenLight/Learning module. One substantive case (Analytic Report request, 19 days) and one structural blocker (LinkedIn SOW, 92 days ongoing). Support experience is healthy — no escalation patterns, no frustration signals from case data alone.</p>
+</div>
+</div>
+</div>
+
+<!-- TAB 8: Risk -->
+<div class="tab-panel" id="tab-8">
+<div class="section">
+<div class="section-title">Risk Assessment</div>
+
+<div class="risk-card">
+<div class="risk-header">
+<span class="risk-icon">&#x1F7E1;</span>
+<div class="risk-title">Market Funding Risk — Medi-Cal Budget Cuts</div>
+</div>
+<div class="risk-body"><strong>Evidence:</strong> PHC laid off 3% of workforce (Jan 2026, Becker's). CEO Bjork confirms membership losses. CA Governor's May Revision proposes major Medi-Cal cuts. Federal "One Big Beautiful Bill Act" threatens up to 2M Californians losing coverage by 2029. PHC's revenue is capitation-based (per-member payments) — membership decline = revenue decline.<br><br><strong>Impact on Rival:</strong> Budget pressure may create resistance to price increases at renewal. Expansion opportunities (DEI, Agile Upgrade) may face budget freezes. However, existing compliance training is non-discretionary — unlikely to be cut. ARR is relatively small ($228K) against PHC's $2.8B total budget.</div>
+<div class="risk-fix"><strong>What would move to green:</strong> Federal Medicaid cuts are moderated or CA backfills lost funding. PHC membership stabilizes. No further layoffs. Budget explicitly protects training/compliance line items.</div>
+</div>
+
+<div class="risk-card">
+<div class="risk-header">
+<span class="risk-icon">&#x1F7E2;</span>
+<div class="risk-title">Workday / HRIS Consolidation Risk</div>
+</div>
+<div class="risk-body"><strong>Evidence:</strong> No evidence of Workday presence at PHC. SFDC shows two HRIS Administrators (Carissa Brambley, Marya Parker) — these roles manage Rival's platform, not a competing HCM system. No ZoomInfo scoops about HCM vendor changes. No web mentions of Workday or competing HR technology at PHC. No Chorus call transcript mentions available to verify.<br><br><strong>Assessment:</strong> HRIS risk appears low. PHC is a mid-market non-profit (982 EEs) — Workday's typical target is larger organizations. The presence of dedicated HRIS staff managing Rival suggests established coexistence. No independent parent company making top-down consolidation decisions.</div>
+<div class="risk-fix"><strong>What would move to amber:</strong> New CIO/CHRO with enterprise consolidation mandate. RFP activity. Workday or UKG mentioned in Chorus calls or cases. Parent company acquisition.</div>
+</div>
+
+<div class="risk-card">
+<div class="risk-header">
+<span class="risk-icon">&#x1F7E1;</span>
+<div class="risk-title">Engagement Health — NPS & F2F Gap</div>
+</div>
+<div class="risk-body"><strong>Evidence:</strong> NPS score = 0 (either non-response or detractor). No on-site F2F visit ever recorded. Customer Engagement Score is moderate (60%). No Chorus call recordings found for PHC (either calls are not recorded or meetings occur without Chorus). Relationship depth appears operational, not strategic.<br><br><strong>Impact:</strong> Without executive-level relationship confirmation (no recorded calls, no F2F), the account operates on inertia and compliance lock-in rather than strategic partnership. If a new leader enters who doesn't know Rival, the relationship resets to zero.</div>
+<div class="risk-fix"><strong>What would move to green:</strong> Successful NPS response (7+). On-site visit completed. Strategic conversation with CHRO (Naomi Gordon) about multi-year roadmap. Chorus-recorded quarterly business review.</div>
+</div>
+
+<div class="risk-card">
+<div class="risk-header">
+<span class="risk-icon">&#x1F7E2;</span>
+<div class="risk-title">Commercial — Renewal Timing</div>
+</div>
+<div class="risk-body"><strong>Evidence:</strong> Primary renewal date is Jul 1, 2029 — over 3 years away. Five renewal opps are at Stage 5 (Renewal Solutioning) with a total potential value of $517K+. All owned by Andrew Pollard. No competitive threats recorded in SFDC (Renewal_Risks_Competitive_Threats__c = NULL). 12.3-year tenure provides institutional momentum.<br><br><strong>Exception:</strong> Contract 00018815 expires Jun 30, 2026 (27 days). Verify this is captured in renewal pipeline or auto-renews.</div>
+<div class="risk-fix"><strong>What would move to amber:</strong> Contract 00018815 not renewed. Competitive RFP signals. Budget freeze that delays renewal negotiations.</div>
+</div>
+
+<div class="risk-card">
+<div class="risk-header">
+<span class="risk-icon">&#x1F7E1;</span>
+<div class="risk-title">Usage Visibility Gap</div>
+</div>
+<div class="risk-body"><strong>Evidence:</strong> LifeSuite telemetry only tracks Onboarding module — PHC doesn't own Onboarding. Zero Learning or Performance usage data available. We cannot quantitatively assess platform adoption, user growth/decline trends, or utilization depth. Behavioral signals (cases, activity) suggest active use but this is inference, not measurement.<br><br><strong>Impact:</strong> Without usage telemetry, we cannot detect early churn signals (declining logins), demonstrate ROI at renewal, or identify expansion opportunities from usage patterns. Renewal conversations lack data-backed value narrative.</div>
+<div class="risk-fix"><strong>What would move to green:</strong> Obtain Learning module usage data from Product/Engineering. Establish login tracking. Build utilization dashboard for QBR presentation.</div>
+</div>
+
+<div class="risk-card">
+<div class="risk-header">
+<span class="risk-icon">&#x1F7E2;</span>
+<div class="risk-title">Product Dependency & Stickiness</div>
+</div>
+<div class="risk-body"><strong>Evidence:</strong> Learning product = 75% of ARR. CARES training program is structurally embedded in PHC's compliance operations. Monthly completion reports delivered to board-level stakeholders. 44 support cases in 12 months = active user base. Recent $4,500 expansion (LinkedIn Learning) = growing investment. Provider network uses platform for external training delivery.<br><br><strong>Assessment:</strong> High structural dependency. Replacing Rival would require migrating compliance training content, historical completion records, provider access, and reporting workflows. Cost and risk of switching is significant.</div>
+<div class="risk-fix"><strong>Current state is green.</strong> Maintain by: ensuring LinkedIn implementation succeeds, keeping report delivery reliable, and expanding use cases to deepen entrenchment.</div>
+</div>
+
+<div class="risk-card">
+<div class="risk-header">
+<span class="risk-icon">&#x1F7E1;</span>
+<div class="risk-title">Expansion Stall — Pipeline Aging</div>
+</div>
+<div class="risk-body"><strong>Evidence:</strong> DEI Expansion: Stage 1 for 10 months (since Aug 2025). Agile Upgrade: Stage 2 for 7 months (since Nov 2025). Neither has moved. Cross-Sell Score is 99 (maximum whitespace) but no active progression. Budget constraints from Medi-Cal cuts may be blocking discretionary spend.<br><br><strong>Impact:</strong> Stalled expansion is not a churn risk but represents missed revenue. Prolonged inactivity on these opps may cause PHC contacts to perceive Rival as maintenance-mode rather than innovation partner.</div>
+<div class="risk-fix"><strong>What would move to green:</strong> Requalify both opps — confirm budget availability and champion engagement. Close Agile Upgrade by Oct 2026. Either advance or formally close DEI opp.</div>
+</div>
+</div>
+
+<div class="section">
+<div class="section-title">CSM Renewal Strategy (SFDC)</div>
+<div class="card">
+<p style="font-size:13px;color:#4a5068"><em>CSM_Renewal_Strategy__c field is NULL.</em> No renewal strategy has been documented in SFDC for this account.</p>
+<p style="font-size:12px;color:#f59e0b;margin-top:8px"><strong>Recommendation:</strong> Document renewal strategy in SFDC. With 6 active contracts and $517K+ in renewal pipeline, a written strategy ensures continuity if CSM assignment changes.</p>
+</div>
+</div>
+</div>
+
+</div><!-- end container -->
+<div class="footer">
+Partnership HealthPlan of California — CSM Account Cockpit | Generated 2026-06-03 | Data sources: SFDC, ZoomInfo, Web Research | Chorus: No recorded calls found for this account
+</div>
+<script>
+function switchTab(n){
+var panels=document.querySelectorAll('.tab-panel');
+var btns=document.querySelectorAll('.tab-btn');
+for(var i=0;i<panels.length;i++){panels[i].classList.remove('active');}
+for(var i=0;i<btns.length;i++){btns[i].classList.remove('active');}
+document.getElementById('tab-'+n).classList.add('active');
+for(var i=0;i<btns.length;i++){
+if(btns[i].getAttribute('onclick')==='switchTab('+n+')'){
+btns[i].classList.add('active');break;
+}
+}
+}
+</script>
+</body>
+</html>
